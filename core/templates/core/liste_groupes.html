@@ -1,0 +1,46 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">Créer un groupe</div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <input type="text" name="nom" class="form-control" placeholder="Nom du groupe (ex: Maths Série D)" required>
+                        </div>
+                        <div class="mb-3">
+                            <textarea name="description" class="form-control" rows="2" placeholder="Description (optionnel)"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Créer</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <h3 class="mb-4">👥 Groupes de Travail</h3>
+            {% for g in groupes %}
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ g.nom }}</h5>
+                        <p class="card-text text-muted">{{ g.description }}</p>
+                        <p class="small">Créé par {{ g.createur.username }} | {{ g.membres.count }} membre(s)</p>
+                        
+                        {% if user in g.membres.all %}
+                            <a href="{% url 'detail_groupe' g.id %}" class="btn btn-success btn-sm">Ouvrir le chat</a>
+                        {% else %}
+                            <a href="{% url 'rejoindre_groupe' g.id %}" class="btn btn-outline-primary btn-sm">Rejoindre</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="alert alert-info">Aucun groupe n'a été créé pour le moment.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

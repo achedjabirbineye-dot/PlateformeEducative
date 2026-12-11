@@ -1,0 +1,49 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>💬 {{ groupe.nom }}</h2>
+    <p class="text-muted">{{ groupe.description }}</p>
+    <a href="{% url 'liste_groupes' %}" class="btn btn-sm btn-secondary mb-3">← Retour aux groupes</a>
+    
+    <div class="card shadow-sm mb-3" style="height: 400px; overflow-y: auto; background-color: #f8f9fa;">
+        <div class="card-body">
+            {% for msg in messages %}
+                <div class="mb-2">
+                    <strong>{{ msg.auteur.username }}</strong> 
+                    <span class="text-muted small">({{ msg.date_envoi|date:"H:i" }})</span> :
+                    <br>
+                    {{ msg.contenu }}
+                    
+                    <!-- S'il y a un fichier, on affiche un lien pour le télécharger -->
+                    {% if msg.fichier %}
+                        <br>
+                        <a href="{{ msg.fichier.url }}" target="_blank" class="btn btn-sm btn-outline-success mt-1">
+                            📎 Télécharger le fichier
+                        </a>
+                    {% endif %}
+                </div>
+                <hr>
+            {% empty %}
+                <p class="text-center text-muted mt-5">Aucun message. Soyez le premier à parler !</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Le formulaire avec l'option d'upload -->
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="input-group">
+            <!-- Le bouton pour choisir le fichier (trombone) -->
+            <label class="input-group-text bg-white" for="fichierInput" style="cursor:pointer;" title="Joindre un fichier">
+                📎
+            </label>
+            <input type="file" name="fichier" id="fichierInput" class="d-none">
+            
+            <input type="text" name="contenu" class="form-control" placeholder="Écrivez votre message..." autocomplete="off">
+            <button type="submit" class="btn btn-primary">Envoyer</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -11,7 +11,7 @@
                     <h5 class="mb-0">{% trans "Poser une question" %}</h5>
                 </div>
                 <div class="card-body">
-                    <form method="post">
+                    <form method="post" enctype="multipart/form-data"> 
                         {% csrf_token %}
                         <div class="mb-3">
                             <input type="text" name="titre" class="form-control" placeholder="Titre de votre question..." required>
@@ -26,6 +26,11 @@
                         </div>
                         <div class="mb-3">
                             <textarea name="contenu" class="form-control" rows="4" placeholder="Expliquez votre problème..." required></textarea>
+                        </div>
+                        <!-- Le champ fichier -->
+                        <div class="mb-3">
+                            <label class="form-label text-muted small">Joindre un fichier (optionnel) :</label>
+                            <input type="file" name="fichier" class="form-control form-control-sm">
                         </div>
                         <button type="submit" class="btn btn-primary w-100">Publier</button>
                     </form>
@@ -46,12 +51,17 @@
                             {% if q.matiere %} dans {{ q.matiere.nom }}{% endif %}
                         </h6>
                         <p class="card-text">{{ q.contenu }}</p>
-                        
+                        {% if q.fichier %}
+                            <a href="{{ q.fichier.url }}" target="_blank" class="btn btn-sm btn-outline-success mb-2">📎 Fichier joint à la question</a>
+                        {% endif %}
                         <hr>
                         <!-- Affichage des réponses -->
                         {% for reponse in q.reponses.all %}
                             <div class="alert alert-secondary p-2 mb-2">
                                 <strong>{{ reponse.auteur.username }}</strong> : {{ reponse.contenu }}
+                                {% if reponse.fichier %}
+                                    <br><a href="{{ reponse.fichier.url }}" target="_blank" class="text-success">📎 Télécharger le fichier</a>
+                                {% endif %}
                             </div>
                         {% endfor %}
                         

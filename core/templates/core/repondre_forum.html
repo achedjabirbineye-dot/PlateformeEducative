@@ -12,6 +12,10 @@
             <label class="form-label">Votre réponse :</label>
             <textarea name="contenu" class="form-control" rows="4" required></textarea>
         </div>
+        <div class="mb-3">
+            <label class="form-label text-muted small">Joindre un fichier (optionnel) :</label>
+            <input type="file" name="fichier" class="form-control form-control-sm">
+        </div>
         <button type="submit" class="btn btn-primary">Envoyer la réponse</button>
         <a href="{% url 'forum' %}" class="btn btn-secondary">Annuler</a>
     </form>

@@ -11,6 +11,8 @@ import os
 from google import genai 
 from django.conf import settings
 from .models import Ressource, Matiere, Favori, QuestionForum, ReponseForum
+from .models import Ressource, Matiere, Favori, QuestionForum, ReponseForum, Groupe, MessageGroupe
+
 
 def accueil(request):
     lang = request.GET.get('lang', 'fr')
@@ -159,25 +161,27 @@ def assistant_ia(request):
 
 @login_required
 def forum(request):
-    # Récupère toutes les questions, de la plus récente à la plus ancienne
     questions = QuestionForum.objects.all().order_by('-date_creation')
     
     if request.method == 'POST':
-        # Si l'élève pose une nouvelle question
         titre = request.POST.get('titre')
         contenu = request.POST.get('contenu')
         matiere_id = request.POST.get('matiere')
+        fichier = request.FILES.get('fichier') 
+        
         if titre and contenu:
             QuestionForum.objects.create(
                 auteur=request.user,
                 titre=titre,
                 contenu=contenu,
-                matiere_id=matiere_id if matiere_id else None
+                matiere_id=matiere_id if matiere_id else None,
+                fichier=fichier 
             )
             return redirect('forum')
             
     matieres = Matiere.objects.all()
     return render(request, 'core/forum.html', {'questions': questions, 'matieres': matieres})
+
 
 @login_required
 def repondre_forum(request, question_id):
@@ -185,16 +189,18 @@ def repondre_forum(request, question_id):
     
     if request.method == 'POST':
         contenu = request.POST.get('contenu')
-        if contenu:
+        fichier = request.FILES.get('fichier') 
+        
+        if contenu or fichier: 
             ReponseForum.objects.create(
                 question=question,
                 auteur=request.user,
-                contenu=contenu
+                contenu=contenu if contenu else "",
+                fichier=fichier 
             )
             return redirect('forum')
             
     return render(request, 'core/repondre_forum.html', {'question': question})
-
 @login_required
 def modifier_question(request, question_id):
     question = get_object_or_404(QuestionForum, id=question_id)
@@ -220,5 +226,49 @@ def supprimer_question(request, question_id):
         question.delete()
         
     return redirect('forum')
+
+@login_required
+def liste_groupes(request):
+    groupes = Groupe.objects.all().order_by('-date_creation')
     
-                
+    if request.method == 'POST':
+        nom = request.POST.get('nom')
+        description = request.POST.get('description')
+        if nom:
+            # On crée le groupe et on ajoute automatiquement le créateur comme membre
+            nouveau_groupe = Groupe.objects.create(nom=nom, description=description, createur=request.user)
+            nouveau_groupe.membres.add(request.user)
+            return redirect('liste_groupes')
+            
+    return render(request, 'core/liste_groupes.html', {'groupes': groupes})
+
+@login_required
+def rejoindre_groupe(request, groupe_id):
+    groupe = get_object_or_404(Groupe, id=groupe_id)
+    # On ajoute l'utilisateur à la liste des membres
+    groupe.membres.add(request.user)
+    return redirect('detail_groupe', groupe_id=groupe.id)
+
+@login_required
+def detail_groupe(request, groupe_id):
+    groupe = get_object_or_404(Groupe, id=groupe_id)
+    
+    # Sécurité : Seuls les membres peuvent voir le chat
+    if request.user not in groupe.membres.all():
+        return redirect('liste_groupes')
+        
+    if request.method == 'POST':
+        contenu = request.POST.get('contenu')
+        fichier = request.FILES.get('fichier')
+        if contenu or fichier:
+            MessageGroupe.objects.create(
+                groupe=groupe, 
+                auteur=request.user, 
+                contenu=contenu if contenu else "", 
+                fichier=fichier
+            )
+            return redirect('detail_groupe', groupe_id=groupe.id)
+            
+    messages = groupe.messages.all().order_by('date_envoi')
+    return render(request, 'core/detail_groupe.html', {'groupe': groupe, 'messages': messages})
+

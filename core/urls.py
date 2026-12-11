@@ -16,4 +16,7 @@ urlpatterns = [
     path('forum/repondre/<int:question_id>/', views.repondre_forum, name='repondre_forum'),
     path('forum/modifier/<int:question_id>/', views.modifier_question, name='modifier_question'),
     path('forum/supprimer/<int:question_id>/', views.supprimer_question, name='supprimer_question'),
+    path('groupes/', views.liste_groupes, name='liste_groupes'),
+    path('groupes/rejoindre/<int:groupe_id>/', views.rejoindre_groupe, name='rejoindre_groupe'),
+    path('groupes/<int:groupe_id>/', views.detail_groupe, name='detail_groupe'),
 ]

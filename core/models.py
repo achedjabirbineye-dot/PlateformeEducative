@@ -79,7 +79,28 @@ class ReponseForum(models.Model):
     question = models.ForeignKey(QuestionForum, on_delete=models.CASCADE, related_name='reponses')
     auteur = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
     contenu = models.TextField()
+    fichier = models.FileField(upload_to='forum_fichiers/', null=True, blank=True)
     date_creation = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"Réponse de {self.auteur.username} à {self.question.titre}"        
+        return f"Réponse de {self.auteur.username} à {self.question.titre}"
+
+class Groupe(models.Model):
+    nom = models.CharField(max_length=100)
+    description = models.TextField(blank=True)
+    createur = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='groupes_crees')
+    membres = models.ManyToManyField(CustomUser, related_name='groupes_rejoints', blank=True)
+    date_creation = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.nom
+
+class MessageGroupe(models.Model):
+    groupe = models.ForeignKey(Groupe, on_delete=models.CASCADE, related_name='messages')
+    auteur = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
+    contenu = models.TextField(blank=True)
+    fichier = models.FileField(upload_to='chat_fichiers/', null=True, blank=True)
+    date_envoi = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.auteur.username} dans {self.groupe.nom}"                
