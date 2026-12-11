@@ -1,0 +1,89 @@
+BACCALAURÉAT DE L'ENSEIGNEMENT DU SECOND DEGRÉ
+Épreuve de Physique-Chimie — Série D — Session 2000
+Sujet officiel et Corrigé détaillé
+PARTIE I : ÉNONCÉ DU SUJET (SESSION 2000)
+
+CHIMIE — Exercice 1
+Cinq tubes contiennent chacun une solution différente. Les cinq solutions ont chacune une concentration molaire volumique C = 0,01 mol/L :
+•	Une solution de chlorure de sodium (A)
+•	Une solution d'hydroxyde de sodium (B)
+•	Une solution d'acide chlorhydrique (C)
+•	Une solution d'acide éthanoïque (D)
+•	Une solution d'éthanoate de sodium (E)
+Les étiquettes posées sur ces tubes sont enlevées et mélangées. Pour identifier les solutions, on mesure le pH de chacune d'entre elles.
+1) Rendre à chaque tube son étiquette en complétant le tableau ci-après par les lettres A, B, C, D et E. Justifier sommairement vos choix.
+N° du tube	1	2	3	4	5
+pH	12	8,4	2	3,4	7
+Solution					
+2) Faire le bilan des espèces chimiques présentes dans la solution du tube N° 4 et calculer leurs concentrations (exprimer les résultats sous la forme k × 10-n avec 1 ≤ k < 10 et n entier). En déduire le pKA du couple acide-base puis le pourcentage d'acide transformé en sa base. Donner vos conclusions.
+3) On désire préparer une solution dont le pH soit égal à 5. Pour cela, on mélange la solution du tube N° 4 avec celle du tube N° 2. Le pKA du couple acide éthanoïque / ion éthanoate vaut 4,8.
+4) a) En négligeant dans la solution obtenue la concentration en ions H3O+ devant celle en ions Na+, calculer les volumes de chacune des solutions à mélanger pour obtenir 100 cm3 de solution de pH = 5.
+    b) Quelle est la propriété de la solution de pH = 5 ainsi préparée ?
+PHYSIQUE — Exercice 1
+En dehors du programme (Physique nucléaire).
+PHYSIQUE — Exercice 2
+1) Une bobine est mise en série avec un ampèremètre thermique. Lorsque l'ensemble est monté entre les bornes d'une batterie d'accumulateurs de force électromotrice E0 = 12 V et de résistance négligeable, l'ampèremètre indique un courant I0 = 0,24 A. Lorsqu'on le monte entre les bornes d'une prise de courant alternatif (f = 50 Hz) présentant une tension alternative U = 225 V, l'ampèremètre indique I1 = 2 A. On demande :
+    a) La résistance R de la bobine ;
+    b) Son impédance Z1 ;
+    c) Son inductance L ;
+    d) Le déphasage φ1 et le facteur de puissance.
+2) On remplace la bobine par un condensateur, l'ampèremètre indique I2 = 0,9 A. On demande :
+    a) L'impédance Z2 du condensateur ;
+    b) Sa capacité C ;
+    c) Le déphasage φ2 et le facteur de puissance.
+3) On monte maintenant la bobine et le condensateur en série avec un ampèremètre. On demande :
+    a) L'impédance Z de l'ensemble ;
+    b) L'intensité efficace I qu'indique l'ampèremètre ;
+    c) Le déphasage φ et le facteur de puissance.
+
+PARTIE II : CORRIGÉ DÉTAILLÉ (SESSION 2000)
+
+CORRIGÉ DE CHIMIE — Exercice 1
+Données initiales
+Concentration commune des solutions : C1 = 0,01 mol/L = 10-2 mol/L
+• A : NaCl (chlorure de sodium)       • D : CH3COOH (acide éthanoïque)
+• B : NaOH (hydroxyde de sodium)    • E : CH3COONa (éthanoate de sodium)
+• C : HCl (acide chlorhydrique)
+
+1) Identification des tubes :
+N° du tube	1	2	3	4	5
+pH	12	8,4	2	3,4	7
+Solution	B	E	C	D	A
+Justifications :
+•	Solution A (NaCl) : Dissociation totale dans l'eau : NaCl → Na+ + Cl-. Solution neutre de pH = 7 (Tube N° 5).
+•	Solution B (NaOH) : Monobase forte : NaOH → Na+ + OH-. pH = 14 + log(C) = 14 + log(10-2) = 12 (Tube N° 1).
+•	Solution C (HCl) : Monoacide fort : HCl + H2O → H3O+ + Cl-. pH = -log(C) = -log(10-2) = 2 (Tube N° 3).
+•	Solution D (CH3COOH) : Monoacide faible : CH3COOH + H2O ⇄ H3O+ + CH3COO-. pH > -log(C), soit pH = 3,4 (Tube N° 4).
+•	Solution E (CH3COONa) : Sel d'acide faible et de base forte (base faible) : CH3COONa → CH3COO- + Na+ et CH3COO- + H2O ⇄ CH3COOH + OH-. pH < 14 + log(C), soit pH = 8,4 (Tube N° 2).
+2) Bilan des espèces et concentrations dans le tube N° 4 (CH3COOH) :
+•	Équations de réaction : CH3COOH + H2O ⇄ H3O+ + CH3COO-   et   2 H2O ⇄ H3O+ + OH-
+•	Inventaire des espèces : H3O+, OH-, CH3COO-, CH3COOH et H2O.
+•	Concentration en ions hydronium : [H3O+] = 10-pH = 10-3,4 = 3,98 × 10-4 mol/L.
+•	Concentration en ions hydroxyde : [OH-] = Ke / [H3O+] = 10-14 / (3,98 × 10-4) = 2,5 × 10-11 mol/L.
+•	Électroneutralité : [CH3COO-] + [OH-] = [H3O+]. Comme [H3O+] >> [OH-], on a [CH3COO-] ≈ [H3O+] = 3,98 × 10-4 mol/L.
+•	Conservation de la matière : [CH3COOH] + [CH3COO-] = C1  ⇒  [CH3COOH] = 10-2 - 3,98 × 10-4 = 9,6 × 10-3 mol/L.
+•	Constante d'acidité KA et pKA : KA = ([H3O+] × [CH3COO-]) / [CH3COOH] = (3,98 × 10-4)2 / (9,6 × 10-3) = 1,65 × 10-5  ⇒  pKA = -log(KA) = 4,8.
+•	Pourcentage d'acide transformé : α = ([CH3COO-] / C1) × 100 = (3,98 × 10-4 / 10-2) × 100 = 3,98 %. (Conclusion : l'acide éthanoïque est très faiblement ionisé dans l'eau).
+3) & 4) Préparation de la solution de pH = 5 :
+•	Soit V1 le volume de solution d'acide éthanoïque (tube N° 4) et V2 le volume de solution d'éthanoate de sodium (tube N° 2), avec VT = V1 + V2 = 100 cm3.
+•	Concentration des ions sodium : [Na+] = (C × V2) / VT.
+•	Électroneutralité : [CH3COO-] + [OH-] = [H3O+] + [Na+]. En négligeant [OH-] et [H3O+] devant [Na+], on obtient : [CH3COO-] ≈ [Na+] = (C × V2) / VT.
+•	Conservation de la matière : [CH3COOH] + [CH3COO-] = (C × V1 + C × V2) / VT  ⇒  [CH3COOH] = (C × V1) / VT.
+•	Relation de Henderson-Hasselbalch : pH = pKA + log([CH3COO-] / [CH3COOH])  ⇒  [CH3COO-] / [CH3COOH] = 10(pH - pKA) = 10(5 - 4,8) = 100,2 ≈ 1,6.
+•	On en déduit : V2 / V1 = 1,6  ⇒  V2 = 1,6 V1.
+•	Résolution du système : V1 + 1,6 V1 = 100  ⇒  2,6 V1 = 100  ⇒  V1 = 38,5 cm3 et V2 = 61,5 cm3.
+•	Propriété de la solution : La solution obtenue est une solution tampon (son pH varie très peu lors de l'ajout modéré d'un acide, d'une base ou lors d'une dilution).
+CORRIGÉ DE PHYSIQUE — Exercice 2
+1) Étude de la bobine :
+•	a) Résistance R : En courant continu, E0 = R × I0  ⇒  R = E0 / I0 = 12 / 0,24 = 50 Ω.
+•	b) Impédance Z1 : En courant alternatif, U = Z1 × I1  ⇒  Z1 = U / I1 = 225 / 2 = 112,5 Ω.
+•	c) Inductance propre L : Z1 = √(R2 + L2ω2)  ⇒  L = (1 / ω) × √(Z12 - R2) = (1 / (2π × 50)) × √(112,52 - 502) = 0,32 H.
+•	d) Déphasage et facteur de puissance : tan(φ1) = (Lω) / R = (0,32 × 2π × 50) / 50  ⇒  φ1 = 1,10 rad. Facteur de puissance : cos(φ1) = R / Z1 = 50 / 112,5 = 0,44.
+2) Étude du condensateur :
+•	a) Impédance Z2 : Z2 = U / I2 = 225 / 0,9 = 250 Ω.
+•	b) Capacité C : Z2 = 1 / (Cω)  ⇒  C = 1 / (Z2 × ω) = 1 / (250 × 2π × 50) = 1,27 × 10-5 F (soit 12,7 µF).
+•	c) Déphasage et facteur de puissance : φ2 = -π / 2 rad  et  cos(φ2) = 0.
+3) Bobine et condensateur en série :
+•	a) Impédance Z de l'ensemble : Z = √[R2 + (Lω - 1/(Cω))2] = √[502 + (100,48 - 250,76)2] = 158 Ω.
+•	b) Intensité efficace I : I = U / Z = 225 / 158 = 1,42 A.
+•	c) Déphasage et facteur de puissance : φ = tan-1[(Lω - 1/(Cω)) / R] = -1,25 rad  et  cos(φ) = R / Z = 50 / 158 = 0,31.

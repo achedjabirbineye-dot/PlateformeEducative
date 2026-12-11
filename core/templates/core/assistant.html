@@ -16,6 +16,10 @@
                     <div class="mb-3">
                         <label class="form-label">{% trans "Pose ta question sur le cours de Maths :" %}</label>
                         <textarea name="question" class="form-control" rows="3" required>{% if question %}{{ question }}{% endif %}</textarea>
+                        <select name="matiere" class="form-select">
+                            <option value="maths" {% if matiere == 'maths' %}selected{% endif %}>📐 Mathématiques</option>
+                            <option value="physique" {% if matiere == 'physique' %}selected{% endif %}>🔬 Physique-Chimie</option>
+                        </select>
                     </div>
                     <button type="submit" class="btn btn-primary w-100">{% trans "Demander à l'IA" %}</button>
                 </form>

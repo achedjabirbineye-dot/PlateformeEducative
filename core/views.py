@@ -113,24 +113,27 @@ def mes_favoris(request):
 def assistant_ia(request):
     reponse_ia = None
     question_eleve = None
+    matiere_choisie = 'maths' # Valeur par défaut
 
     if request.method == 'POST':
         question_eleve = request.POST.get('question')
+        matiere_choisie = request.POST.get('matiere', 'maths')
         
-        chemin_fichier = os.path.join(settings.BASE_DIR, 'data', 'cours_maths.txt')
+        # On choisit le fichier en fonction de la matière
+        nom_fichier = 'cours_maths.txt' if matiere_choisie == 'maths' else 'cours_physique.txt'
+        chemin_fichier = os.path.join(settings.BASE_DIR, 'data', nom_fichier)
+        
+        # On lit le fichier
         with open(chemin_fichier, 'r', encoding='utf-8') as f:
             contexte = f.read()
-        print("MA CLÉ API EST :", settings.GEMINI_API_KEY)
-        #appelation de l'IA
+
         client = genai.Client(api_key=settings.GEMINI_API_KEY)
         
         prompt = f"""
         Tu es un assistant pédagogique pour des élèves de Terminale au Tchad. 
         Tu dois répondre aux questions des élèves en te basant UNIQUEMENT sur le texte ci-dessous.
         Si la réponse ne se trouve pas dans le texte, dis poliment que tu ne sais pas.
-        Formate ta réponse de manière claire. Utilise le Markdown pour les titres et les listes,
-        et utilise la syntaxe LaTeX (entre $) pour les formules mathématiques.
-
+        
         Texte de référence :
         {contexte}
         
@@ -138,6 +141,7 @@ def assistant_ia(request):
         """
         
         try:
+            # On utilise le modèle stable
             response = client.models.generate_content(
                 model='gemini-3.6-flash',
                 contents=prompt
@@ -148,5 +152,6 @@ def assistant_ia(request):
 
     return render(request, 'core/assistant.html', {
         'question': question_eleve,
-        'reponse': reponse_ia
+        'reponse': reponse_ia,
+        'matiere': matiere_choisie # On renvoie la matière pour garder le bon choix dans le menu
     })
