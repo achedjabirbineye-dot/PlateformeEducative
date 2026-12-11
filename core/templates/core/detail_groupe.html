@@ -3,39 +3,67 @@
 
 {% block content %}
 <div class="container mt-4">
-    <h2>💬 {{ groupe.nom }}</h2>
-    <p class="text-muted">{{ groupe.description }}</p>
-    <a href="{% url 'liste_groupes' %}" class="btn btn-sm btn-secondary mb-3">← Retour aux groupes</a>
+    <!-- En-tête du groupe -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3>💬 {{ groupe.nom }}</h3>
+            <p class="text-muted mb-0 small">{{ groupe.description }}</p>
+        </div>
+        <a href="{% url 'liste_groupes' %}" class="btn btn-sm btn-outline-secondary">← Retour</a>
+    </div>
+
+    <!-- Bandeau d'invitation -->
+    <div class="alert alert-info d-flex justify-content-between align-items-center py-2 shadow-sm mb-3">
+        <span class="small">Code d'invitation : <strong>{{ groupe.code_invitation }}</strong></span>
+        <span class="small text-muted">Partagez-le pour inviter vos amis</span>
+    </div>
     
-    <div class="card shadow-sm mb-3" style="height: 400px; overflow-y: auto; background-color: #f8f9fa;">
-        <div class="card-body">
-            {% for msg in messages %}
-                <div class="mb-2">
-                    <strong>{{ msg.auteur.username }}</strong> 
-                    <span class="text-muted small">({{ msg.date_envoi|date:"H:i" }})</span> :
-                    <br>
-                    {{ msg.contenu }}
+    <!-- Zone de discussion (Chat) -->
+    <div class="chat-container mb-3">
+        {% for msg in messages %}
+            <!-- Si le message est de moi, on l'affiche à droite, sinon à gauche -->
+            <div class="message-wrapper {% if msg.auteur == user %}message-moi{% else %}message-autre{% endif %}">
+                
+                <div class="bulle {% if msg.auteur == user %}bulle-moi{% else %}bulle-autre{% endif %}">
+                    <!-- Nom de l'auteur -->
+                    <span class="chat-nom {% if msg.auteur.role == 'prof' %}text-primary{% endif %}">
+                        {% if msg.auteur.role == 'prof' %}👨‍🏫 {% endif %}{{ msg.auteur.username }}
+                    </span>
                     
-                    <!-- S'il y a un fichier, on affiche un lien pour le télécharger -->
+                    <!-- Contenu -->
+                    <p class="mb-0" style="white-space: pre-wrap;">{{ msg.contenu }}</p>
+                    
+                    <!-- Fichier joint -->
                     {% if msg.fichier %}
-                        <br>
-                        <a href="{{ msg.fichier.url }}" target="_blank" class="btn btn-sm btn-outline-success mt-1">
+                        <a href="{{ msg.fichier.url }}" target="_blank" class="btn btn-sm btn-outline-success mt-2 d-block">
                             📎 Télécharger le fichier
                         </a>
                     {% endif %}
+
+                    <!-- Date -->
+                    <span class="chat-date">{{ msg.date_envoi|date:"H:i" }}</span>
+
+                    <!-- Actions (Modifier/Supprimer) -->
+                    {% if msg.auteur == user or groupe.createur == user %}
+                        <div class="chat-actions">
+                            <a href="{% url 'modifier_message_groupe' msg.id %}" class="text-decoration-none text-warning">✏️ Modifier</a>
+                            <a href="{% url 'supprimer_message_groupe' msg.id %}" class="text-decoration-none text-danger" onclick="return confirm('Supprimer ce message ?');">🗑️ Supprimer</a>
+                        </div>
+                    {% endif %}
                 </div>
-                <hr>
-            {% empty %}
-                <p class="text-center text-muted mt-5">Aucun message. Soyez le premier à parler !</p>
-            {% endfor %}
-        </div>
+                
+            </div>
+        {% empty %}
+            <div class="text-center text-muted mt-5">
+                <p>Aucun message pour le moment.</p>
+            </div>
+        {% endfor %}
     </div>
 
-    <!-- Le formulaire avec l'option d'upload -->
+    <!-- Formulaire d'envoi de message -->
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
-        <div class="input-group">
-            <!-- Le bouton pour choisir le fichier (trombone) -->
+        <div class="input-group shadow-sm">
             <label class="input-group-text bg-white" for="fichierInput" style="cursor:pointer;" title="Joindre un fichier">
                 📎
             </label>
@@ -44,6 +72,20 @@
             <input type="text" name="contenu" class="form-control" placeholder="Écrivez votre message..." autocomplete="off">
             <button type="submit" class="btn btn-primary">Envoyer</button>
         </div>
+        <small class="text-muted d-block mt-1" id="nomFichier" style="display:none;"></small>
     </form>
 </div>
+
+<script>
+    document.getElementById('fichierInput').addEventListener('change', function(e) {
+        var fileName = e.target.files[0] ? e.target.files[0].name : '';
+        var display = document.getElementById('nomFichier');
+        if(fileName) {
+            display.textContent = "Fichier sélectionné : " + fileName;
+            display.style.display = "block";
+        } else {
+            display.style.display = "none";
+        }
+    });
+</script>
 {% endblock %}

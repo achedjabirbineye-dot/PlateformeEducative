@@ -5,41 +5,85 @@
 <div class="container mt-4">
     <div class="row">
         <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">Créer un groupe</div>
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">➕ {% trans "Créer un groupe" %}</h5>
+                </div>
                 <div class="card-body">
                     <form method="post">
                         {% csrf_token %}
                         <div class="mb-3">
-                            <input type="text" name="nom" class="form-control" placeholder="Nom du groupe (ex: Maths Série D)" required>
+                            <label class="form-label">Nom du groupe</label>
+                            <input type="text" name="nom" class="form-control" placeholder="Ex: Révision Maths Série D" required>
                         </div>
                         <div class="mb-3">
-                            <textarea name="description" class="form-control" rows="2" placeholder="Description (optionnel)"></textarea>
+                            <label class="form-label">Description (optionnel)</label>
+                            <textarea name="description" class="form-control" rows="2" placeholder="But du groupe..."></textarea>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Créer</button>
+                        <button type="submit" class="btn btn-primary w-100">Créer le groupe</button>
                     </form>
                 </div>
             </div>
         </div>
         <div class="col-md-8">
-            <h3 class="mb-4">👥 Groupes de Travail</h3>
-            {% for g in groupes %}
-                <div class="card shadow-sm mb-3">
-                    <div class="card-body">
-                        <h5 class="card-title">{{ g.nom }}</h5>
-                        <p class="card-text text-muted">{{ g.description }}</p>
-                        <p class="small">Créé par {{ g.createur.username }} | {{ g.membres.count }} membre(s)</p>
-                        
-                        {% if user in g.membres.all %}
-                            <a href="{% url 'detail_groupe' g.id %}" class="btn btn-success btn-sm">Ouvrir le chat</a>
-                        {% else %}
-                            <a href="{% url 'rejoindre_groupe' g.id %}" class="btn btn-outline-primary btn-sm">Rejoindre</a>
-                        {% endif %}
+            
+            <!-- MES GROUPES -->
+            <h4 class="mb-3">👥 {% trans "Mes Groupes" %}</h4>
+            
+            <div class="row">
+                {% for g in mes_groupes %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card shadow-sm h-100 border-success">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    {{ g.nom }} 
+                                    <span class="badge bg-success">Membre</span>
+                                </h5>
+                                <p class="card-text text-muted small">{{ g.description }}</p>
+                                
+                                <div class="alert alert-light p-2 mb-3 border">
+                                    <small>Code d'invitation : <strong class="fs-6">{{ g.code_invitation }}</strong></small>
+                                </div>
+                                
+                                <a href="{% url 'detail_groupe' g.id %}" class="btn btn-success btn-sm w-100">Ouvrir le chat 💬</a>
+                    <!-- Bouton de suppression (visible seulement pour le créateur) -->
+                    {% if g.createur == user %}
+                                <a href="{% url 'supprimer_groupe' g.id %}" class="btn btn-outline-danger btn-sm w-100 mt-2" 
+                                    onclick="return confirm('Êtes-vous sûr de vouloir supprimer définitivement ce groupe et tous ses messages ?');">
+                                    🗑️ Supprimer le groupe
+                                </a>
+                    {% endif %}
+                            </div>
+                        </div>
                     </div>
+                {% empty %}
+                    <div class="col-12">
+                        <div class="alert alert-warning">Vous n'avez rejoint aucun groupe pour le moment.</div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <hr class="my-4">
+
+            <!-- REJOINDRE UN GROUPE -->
+            <h4 class="mb-3">🔑 {% trans "Rejoindre un groupe privé" %}</h4>
+            
+            <div class="card shadow-sm mb-4">
+                <div class="card-body bg-light">
+                    <form method="post" action="{% url 'rejoindre_groupe' %}">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <input type="text" name="code_invitation" class="form-control" placeholder="Entrez le code d'invitation (ex: A1B2C3)" required>
+                            <button type="submit" class="btn btn-primary">Rejoindre</button>
+                        </div>
+                        {% if erreur_code %}
+                            <div class="text-danger small mt-2">❌ Code d'invitation invalide. Veuillez réessayer.</div>
+                        {% endif %}
+                    </form>
+                    <small class="text-muted d-block mt-2">Demandez le code au créateur du groupe pour y accéder.</small>
                 </div>
-            {% empty %}
-                <div class="alert alert-info">Aucun groupe n'a été créé pour le moment.</div>
-            {% endfor %}
+            </div>
+
         </div>
     </div>
 </div>

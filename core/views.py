@@ -229,25 +229,54 @@ def supprimer_question(request, question_id):
 
 @login_required
 def liste_groupes(request):
-    groupes = Groupe.objects.all().order_by('-date_creation')
-    
     if request.method == 'POST':
+        # Si on crée un groupe
         nom = request.POST.get('nom')
         description = request.POST.get('description')
         if nom:
-            # On crée le groupe et on ajoute automatiquement le créateur comme membre
-            nouveau_groupe = Groupe.objects.create(nom=nom, description=description, createur=request.user)
+            nouveau_groupe = Groupe.objects.create(
+                nom=nom, 
+                description=description, 
+                createur=request.user
+            )
+            # On ajoute le créateur comme membre du groupe
             nouveau_groupe.membres.add(request.user)
             return redirect('liste_groupes')
             
-    return render(request, 'core/liste_groupes.html', {'groupes': groupes})
+    # On récupère TOUS les groupes pour voir ce qui se passe
+    tous_les_groupes = Groupe.objects.all().order_by('-date_creation')
+    
+    # On sépare ceux où je suis membre et les autres
+    mes_groupes = []
+    autres_groupes = []
+    
+    for g in tous_les_groupes:
+        if request.user in g.membres.all():
+            mes_groupes.append(g)
+        else:
+            autres_groupes.append(g)
+            
+    return render(request, 'core/liste_groupes.html', {
+        'mes_groupes': mes_groupes, 
+        'autres_groupes': autres_groupes
+    })
+
 
 @login_required
-def rejoindre_groupe(request, groupe_id):
-    groupe = get_object_or_404(Groupe, id=groupe_id)
-    # On ajoute l'utilisateur à la liste des membres
-    groupe.membres.add(request.user)
-    return redirect('detail_groupe', groupe_id=groupe.id)
+def rejoindre_groupe(request):
+    if request.method == 'POST':
+        code = request.POST.get('code_invitation')
+        try:
+            # On cherche le groupe avec ce code
+            groupe = Groupe.objects.get(code_invitation=code)
+            groupe.membres.add(request.user)
+            return redirect('detail_groupe', groupe_id=groupe.id)
+        except Groupe.DoesNotExist:
+            # Si le code est faux, on affiche une erreur
+            return render(request, 'core/liste_groupes.html', {'erreur_code': True})
+            
+    return redirect('liste_groupes')
+
 
 @login_required
 def detail_groupe(request, groupe_id):
@@ -272,3 +301,42 @@ def detail_groupe(request, groupe_id):
     messages = groupe.messages.all().order_by('date_envoi')
     return render(request, 'core/detail_groupe.html', {'groupe': groupe, 'messages': messages})
 
+@login_required
+def supprimer_groupe(request, groupe_id):
+    groupe = get_object_or_404(Groupe, id=groupe_id)
+    
+    # SÉCURITÉ : Seul le créateur du groupe peut le supprimer
+    if groupe.createur == request.user:
+        groupe.delete()
+        
+    return redirect('liste_groupes')
+
+@login_required
+def modifier_message_groupe(request, message_id):
+    message = get_object_or_404(MessageGroupe, id=message_id)
+    
+    # Sécurité : Seul l'auteur peut modifier (ou le créateur du groupe)
+    if message.auteur != request.user and message.groupe.createur != request.user:
+        return redirect('detail_groupe', groupe_id=message.groupe.id)
+        
+    if request.method == 'POST':
+        nouveau_contenu = request.POST.get('contenu')
+        if nouveau_contenu:
+            message.contenu = nouveau_contenu
+            message.save()
+            return redirect('detail_groupe', groupe_id=message.groupe.id)
+            
+    return render(request, 'core/modifier_message_groupe.html', {'message': message})
+
+@login_required
+def supprimer_message_groupe(request, message_id):
+    message = get_object_or_404(MessageGroupe, id=message_id)
+    groupe_id = message.groupe.id
+    
+    # Sécurité : Seul l'auteur peut supprimer (ou le créateur du groupe)
+    if message.auteur == request.user or message.groupe.createur == request.user:
+        message.delete()
+        
+    return redirect('detail_groupe', groupe_id=groupe_id)
+
+    

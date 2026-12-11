@@ -17,6 +17,9 @@ urlpatterns = [
     path('forum/modifier/<int:question_id>/', views.modifier_question, name='modifier_question'),
     path('forum/supprimer/<int:question_id>/', views.supprimer_question, name='supprimer_question'),
     path('groupes/', views.liste_groupes, name='liste_groupes'),
-    path('groupes/rejoindre/<int:groupe_id>/', views.rejoindre_groupe, name='rejoindre_groupe'),
+    path('groupes/rejoindre/', views.rejoindre_groupe, name='rejoindre_groupe'),
     path('groupes/<int:groupe_id>/', views.detail_groupe, name='detail_groupe'),
+    path('groupes/supprimer/<int:groupe_id>/', views.supprimer_groupe, name='supprimer_groupe'),
+    path('groupes/message/modifier/<int:message_id>/', views.modifier_message_groupe, name='modifier_message_groupe'),
+    path('groupes/message/supprimer/<int:message_id>/', views.supprimer_message_groupe, name='supprimer_message_groupe'),
 ]

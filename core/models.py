@@ -1,5 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+import uuid
+
 
 # 1. Le modèle Utilisateur personnalisé
 class CustomUser(AbstractUser):
@@ -90,8 +92,15 @@ class Groupe(models.Model):
     description = models.TextField(blank=True)
     createur = models.ForeignKey(CustomUser, on_delete=models.CASCADE, related_name='groupes_crees')
     membres = models.ManyToManyField(CustomUser, related_name='groupes_rejoints', blank=True)
+    code_invitation = models.CharField(max_length=10, unique=True, blank=True)
     date_creation = models.DateTimeField(auto_now_add=True)
 
+    def save(self, *args, **kwargs):
+        # Génère un code unique de 6 caractères à la création
+        if not self.code_invitation:
+            self.code_invitation = str(uuid.uuid4())[:6].upper()
+        super().save(*args, **kwargs)
+    
     def __str__(self):
         return self.nom
 
