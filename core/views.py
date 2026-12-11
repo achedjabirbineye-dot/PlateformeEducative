@@ -10,6 +10,7 @@ from django.shortcuts import get_object_or_404
 import os
 from google import genai 
 from django.conf import settings
+from .models import Ressource, Matiere, Favori, QuestionForum, ReponseForum
 
 def accueil(request):
     lang = request.GET.get('lang', 'fr')
@@ -155,3 +156,69 @@ def assistant_ia(request):
         'reponse': reponse_ia,
         'matiere': matiere_choisie # On renvoie la matière pour garder le bon choix dans le menu
     })
+
+@login_required
+def forum(request):
+    # Récupère toutes les questions, de la plus récente à la plus ancienne
+    questions = QuestionForum.objects.all().order_by('-date_creation')
+    
+    if request.method == 'POST':
+        # Si l'élève pose une nouvelle question
+        titre = request.POST.get('titre')
+        contenu = request.POST.get('contenu')
+        matiere_id = request.POST.get('matiere')
+        if titre and contenu:
+            QuestionForum.objects.create(
+                auteur=request.user,
+                titre=titre,
+                contenu=contenu,
+                matiere_id=matiere_id if matiere_id else None
+            )
+            return redirect('forum')
+            
+    matieres = Matiere.objects.all()
+    return render(request, 'core/forum.html', {'questions': questions, 'matieres': matieres})
+
+@login_required
+def repondre_forum(request, question_id):
+    question = get_object_or_404(QuestionForum, id=question_id)
+    
+    if request.method == 'POST':
+        contenu = request.POST.get('contenu')
+        if contenu:
+            ReponseForum.objects.create(
+                question=question,
+                auteur=request.user,
+                contenu=contenu
+            )
+            return redirect('forum')
+            
+    return render(request, 'core/repondre_forum.html', {'question': question})
+
+@login_required
+def modifier_question(request, question_id):
+    question = get_object_or_404(QuestionForum, id=question_id)
+    
+    # SÉCURITÉ : Seul l'auteur peut modifier son message
+    if question.auteur != request.user:
+        return redirect('forum')
+        
+    if request.method == 'POST':
+        question.titre = request.POST.get('titre')
+        question.contenu = request.POST.get('contenu')
+        question.save()
+        return redirect('forum')
+        
+    return render(request, 'core/modifier_question.html', {'question': question})
+
+@login_required
+def supprimer_question(request, question_id):
+    question = get_object_or_404(QuestionForum, id=question_id)
+    
+    # SÉCURITÉ : Seul l'auteur peut supprimer son message
+    if question.auteur == request.user:
+        question.delete()
+        
+    return redirect('forum')
+    
+                

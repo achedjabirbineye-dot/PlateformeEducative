@@ -1,0 +1,74 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Colonne de gauche : Poser une question -->
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">{% trans "Poser une question" %}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <input type="text" name="titre" class="form-control" placeholder="Titre de votre question..." required>
+                        </div>
+                        <div class="mb-3">
+                            <select name="matiere" class="form-select">
+                                <option value="">Choisir une matière (optionnel)</option>
+                                {% for m in matieres %}
+                                    <option value="{{ m.id }}">{{ m.nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <textarea name="contenu" class="form-control" rows="4" placeholder="Expliquez votre problème..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Publier</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Colonne de droite : Liste des questions -->
+        <div class="col-md-8">
+            <h3 class="mb-4">💬 {% trans "Espace d'Entraide" %}</h3>
+            
+            {% for q in questions %}
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ q.titre }}</h5>
+                        <h6 class="card-subtitle mb-2 text-muted">
+                            Posé par <strong>{{ q.auteur.username }}</strong> 
+                            {% if q.matiere %} dans {{ q.matiere.nom }}{% endif %}
+                        </h6>
+                        <p class="card-text">{{ q.contenu }}</p>
+                        
+                        <hr>
+                        <!-- Affichage des réponses -->
+                        {% for reponse in q.reponses.all %}
+                            <div class="alert alert-secondary p-2 mb-2">
+                                <strong>{{ reponse.auteur.username }}</strong> : {{ reponse.contenu }}
+                            </div>
+                        {% endfor %}
+                        
+                            <!-- Bouton pour répondre -->
+                            <a href="{% url 'repondre_forum' q.id %}" class="btn btn-sm btn-success mt-2">Répondre</a>
+                        
+                        <!-- Boutons de modification (seulement pour l'auteur) -->
+                        {% if q.auteur == user %}
+                            <a href="{% url 'modifier_question' q.id %}" class="btn btn-sm btn-warning mt-2">✏️ Modifier</a>
+                            <a href="{% url 'supprimer_question' q.id %}" class="btn btn-sm btn-danger mt-2" onclick="return confirm('Voulez-vous vraiment supprimer votre question ?')">🗑️ Supprimer</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="alert alert-info">Aucune question pour le moment. Soyez le premier à poser une question !</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

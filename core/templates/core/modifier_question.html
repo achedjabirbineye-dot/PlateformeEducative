@@ -1,0 +1,21 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Modifier votre question</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">Titre :</label>
+            <input type="text" name="titre" class="form-control" value="{{ question.titre }}" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Contenu :</label>
+            <textarea name="contenu" class="form-control" rows="4" required>{{ question.contenu }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+        <a href="{% url 'forum' %}" class="btn btn-secondary">Annuler</a>
+    </form>
+</div>
+{% endblock %}

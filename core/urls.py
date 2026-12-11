@@ -12,4 +12,8 @@ urlpatterns = [
     path('favori/<int:ressource_id>/', views.ajouter_favori, name='ajouter_favori'),
     path('mes-favoris/', views.mes_favoris, name='mes_favoris'),
     path('assistant/', views.assistant_ia, name='assistant'),
+    path('forum/', views.forum, name='forum'),
+    path('forum/repondre/<int:question_id>/', views.repondre_forum, name='repondre_forum'),
+    path('forum/modifier/<int:question_id>/', views.modifier_question, name='modifier_question'),
+    path('forum/supprimer/<int:question_id>/', views.supprimer_question, name='supprimer_question'),
 ]

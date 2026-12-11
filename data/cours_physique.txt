@@ -87,3 +87,5 @@ CORRIGÉ DE PHYSIQUE — Exercice 2
 •	a) Impédance Z de l'ensemble : Z = √[R2 + (Lω - 1/(Cω))2] = √[502 + (100,48 - 250,76)2] = 158 Ω.
 •	b) Intensité efficace I : I = U / Z = 225 / 158 = 1,42 A.
 •	c) Déphasage et facteur de puissance : φ = tan-1[(Lω - 1/(Cω)) / R] = -1,25 rad  et  cos(φ) = R / Z = 50 / 158 = 0,31.
+
+
