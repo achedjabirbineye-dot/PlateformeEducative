@@ -1,0 +1,20 @@
+{% extends "core/base.html" %}
+{% load i18n %}
+
+{% block content %}
+<div class="container-fluid mt-2">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4>🎥 {% trans "Salle de visioconférence" %} : {{ nom_salle }}</h4>
+        <a href="{% url 'accueil' %}" class="btn btn-sm btn-outline-secondary">Quitter</a>
+    </div>
+
+    <!-- L'iframe Jitsi -->
+    <div style="height: 80vh; width: 100%;">
+        <iframe 
+            src="{{ url_jitsi }}#config.prejoinPageEnabled=false&config.startWithAudioMuted=true"
+            style="width: 100%; height: 100%; border: none; border-radius: 10px;"
+            allow="camera; microphone; fullscreen; display-capture; autoplay">
+        </iframe>
+    </div>
+</div>
+{% endblock %}

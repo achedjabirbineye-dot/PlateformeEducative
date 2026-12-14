@@ -339,4 +339,25 @@ def supprimer_message_groupe(request, message_id):
         
     return redirect('detail_groupe', groupe_id=groupe_id)
 
+@login_required
+def salle_visio(request, nom_salle):
+    # On génère l'URL Jitsi à partir du nom de la salle
+    url_jitsi = f"https://meet.jit.si/PlateformeEducative-{nom_salle}"
     
+    return render(request, 'core/salle_visio.html', {
+        'nom_salle': nom_salle,
+        'url_jitsi': url_jitsi
+    })
+
+@login_required
+def lancer_visio_groupe(request, groupe_id):
+    groupe = get_object_or_404(Groupe, id=groupe_id)
+    
+    # Sécurité : Seuls les membres du groupe peuvent lancer la visio
+    if request.user not in groupe.membres.all():
+        return redirect('liste_groupes')
+    
+    # On crée un nom de salle unique basé sur le nom du groupe
+    nom_salle = f"Groupe-{groupe.id}-{groupe.code_invitation}"
+    
+    return redirect('salle_visio', nom_salle=nom_salle)        

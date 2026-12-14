@@ -22,4 +22,6 @@ urlpatterns = [
     path('groupes/supprimer/<int:groupe_id>/', views.supprimer_groupe, name='supprimer_groupe'),
     path('groupes/message/modifier/<int:message_id>/', views.modifier_message_groupe, name='modifier_message_groupe'),
     path('groupes/message/supprimer/<int:message_id>/', views.supprimer_message_groupe, name='supprimer_message_groupe'),
+    path('visio/<str:nom_salle>/', views.salle_visio, name='salle_visio'),
+    path('groupes/visio/<int:groupe_id>/', views.lancer_visio_groupe, name='lancer_visio_groupe'),
 ]
