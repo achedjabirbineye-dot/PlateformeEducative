@@ -120,20 +120,44 @@ def mes_favoris(request):
 def assistant_ia(request):
     # On récupère tout l'historique de l'utilisateur connecté
     historique = ConversationIA.objects.filter(utilisateur=request.user)
+    matieres = Matiere.objects.all()
 
     if request.method == 'POST':
         question_eleve = request.POST.get('question', '')
         action = request.POST.get('action', 'question')
-        matiere = request.POST.get('matiere', 'maths')
+        matiere_id = request.POST.get('matiere')
         fichier = request.FILES.get('fichier')
 
         client = genai.Client(api_key=settings.GEMINI_API_KEY)
 
         if action == 'question':
-            nom_fichier = 'cours_maths.txt' if matiere == 'maths' else 'cours_physique.txt'
+            try:
+                matiere = Matiere.objects.get(id=matiere_id) 
+                nom_fichier = matiere.fichier_cours
+
+            except (Matiere.DoesNotExist, ValueError):
+                nom_fichier = None
+
+            if not nom_fichier:
+                return render(request, 'core/assistant.html', {
+                    'historique': historique,
+                    'matieres': matieres,
+                    'erreur': "Aucun fichier de cours n'est configuré pour cette matière."
+                })
+
             chemin_fichier = os.path.join(settings.BASE_DIR, 'data', nom_fichier)
-            with open(chemin_fichier, 'r', encoding='utf-8') as f:
-                contexte = f.read()
+
+            try:
+               with open(chemin_fichier, 'r', encoding='utf-8') as f:
+                   contexte = f.read()
+
+            except FileNotFoundError:
+                return render(request, 'core/assistant.html', {
+                    'historique': historique,
+                    'matieres': matieres,
+                    'erreur': f"Le fichier {nom_fichier} est introuvable."
+                })
+
             prompt = f"""
             Tu es un assistant pédagogique pour des élèves de Terminale au Tchad.
             Réponds à la question en te basant UNIQUEMENT sur le texte ci-dessous.
@@ -193,6 +217,7 @@ def assistant_ia(request):
 
     return render(request, 'core/assistant.html', {
         'historique': historique,
+        'matieres': matieres,
     })
 
 

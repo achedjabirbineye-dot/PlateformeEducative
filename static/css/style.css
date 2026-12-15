@@ -185,3 +185,21 @@ body {
 .chat-actions:hover {
     opacity: 1;
 }
+
+/* =========================================
+   CORRECTION DÉBORDEMENT DES FORMULES MATHJAX
+   ========================================= */
+
+/* La boîte de réponse de l'IA */
+.alert-info {
+    overflow-x: auto; /* Ajoute une barre de défilement horizontale si le contenu dépasse */
+    word-wrap: break-word; /* Coupe les mots trop longs */
+    max-width: 100%; /* Ne dépasse jamais la largeur du parent */
+}
+
+/* Les formules MathJax en mode "display" (les grosses formules centrées) */
+mjx-container[jax="CHTML"][display="true"] {
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+}

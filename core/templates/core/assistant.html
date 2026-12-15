@@ -23,12 +23,13 @@
                         </select>
                     </div>
 
-                    <!-- Choix de la matière -->
+                    <!-- Choix de la matière (dynamique depuis la base de données) -->
                     <div class="mb-3">
-                        <label class="form-label">{% trans "Matière (pour les questions)" %}</label>
+                       <label class="form-label">{% trans "Matière (pour les questions)" %}</label>
                         <select name="matiere" class="form-select">
-                            <option value="maths">📐 Mathématiques</option>
-                            <option value="physique">🔬 Physique-Chimie</option>
+                           {% for m in matieres %}
+                               <option value="{{ m.id }}">{{ m.nom }}</option>
+                            {% endfor %}
                         </select>
                     </div>
 
@@ -57,7 +58,7 @@
                         </div>
                         <div class="card-body">
                             <strong>🤖 Assistant :</strong>
-                            <div class="mt-2 alert alert-info" style="white-space: pre-wrap;">{{ conv.reponse|safe }}</div>
+                            <div class="mt-2 alert alert-light border" style="white-space: pre-wrap; overflow-x: auto;">{{ conv.reponse|safe }}</div>
                             <small class="text-muted">{{ conv.date_creation|date:"d/m/Y H:i" }}</small>
                         </div>
                     </div>

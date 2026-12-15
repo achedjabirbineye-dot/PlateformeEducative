@@ -25,7 +25,8 @@ class CustomUser(AbstractUser):
 class Matiere(models.Model):
     nom = models.CharField(max_length=100)
     description = models.TextField(blank=True, null=True)
-
+    fichier_cours = models.CharField(max_length=100, blank=True, null=True)
+    
     def __str__(self):
         return self.nom
 
