@@ -41,8 +41,21 @@
 
                     <!-- Upload de fichier -->
                     <div class="mb-3">
-                        <label class="form-label">{% trans "Joindre un document (PDF, image) - optionnel" %}</label>
-                        <input type="file" name="fichier" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.txt">
+                        <label class="form-label">{% trans "Joindre un document (PDF, image) ou une photo (optionnel)" %}</label>
+                        <div class="d-flex gap-2">
+                            <!-- Option 1 : Prendre une photo (mobile) -->
+                            <label class="btn btn-outline-secondary btn-sm flex-fill" for="photoInput" style="cursor:pointer;">
+                                📷 Prendre une photo
+                            </label>
+                            <input type="file" name="fichier" id="photoInput" class="d-none" accept="image/*" capture="environment">
+                            <!-- Option 2 : Choisir un fichier (PDF, image, etc.) -->
+                            <label class="btn btn-outline-secondary btn-sm flex-fill" for="fichierInput" style="cursor:pointer;">
+                                📎 Choisir un fichier
+                            </label> 
+                            <input type="file" name="fichier" id="fichierInput" class="d-none" accept=".pdf,.jpg,.jpeg,.png,.txt">
+                        </div>
+                        <!-- Affichage du nom du fichier sélectionné -->
+                        <small class="text-muted d-block mt-1" id="nomFichier" style="display:none;"></small>     
                     </div>
 
                     <button type="submit" class="btn btn-primary w-100">{% trans "Demander à l'IA" %}</button>
@@ -69,4 +82,17 @@
         </div>
     </div>
 </div>
+<script>
+    function afficherNomFichier(input) {
+        const display = document.getElementById('nomFichier');
+        if(input.files && input.files[0]) {
+            display.textContent = "Fichier sélectionné : " + input.files[0].name;
+            display.style.display = "block";
+        } else {
+            display.style.display = "none";
+        }
+    }
+    document.getElementById('photoInput').addEventListener('change', function() { afficherNomFichier(this); });
+    document.getElementById('fichierInput').addEventListener('change', function() { afficherNomFichier(this); });
+</script>
 {% endblock %}

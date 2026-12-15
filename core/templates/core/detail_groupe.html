@@ -69,12 +69,21 @@
     <!-- Formulaire d'envoi de message -->
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
-        <div class="input-group shadow-sm">
-            <label class="input-group-text bg-white" for="fichierInput" style="cursor:pointer;" title="Joindre un fichier">
-                📎
+        <div class="d-flex gap-2 mb-2">
+            <!-- Bouton Prendre une photo (mobile) -->
+            <label class="btn btn-outline-secondary btn-sm flex-fill" for="photoInput" style="cursor:pointer;">
+                📷 Prendre une photo
             </label>
-            <input type="file" name="fichier" id="fichierInput" class="d-none">
-            
+            <input type="file" name="fichier" id="photoInput" class="d-none" accept="image/*" capture="environment">
+        
+            <!-- Bouton Choisir un fichier -->
+            <label class="btn btn-outline-secondary btn-sm flex-fill" for="fichierInput" style="cursor:pointer;">
+                📎 Choisir un fichier
+            </label>
+            <input type="file" name="fichier" id="fichierInput" class="d-none" accept=".pdf,.jpg,.jpeg,.png,.txt">
+        </div>
+    
+        <div class="input-group">
             <input type="text" name="contenu" class="form-control" placeholder="Écrivez votre message..." autocomplete="off">
             <button type="submit" class="btn btn-primary">Envoyer</button>
         </div>
@@ -83,15 +92,16 @@
 </div>
 
 <script>
-    document.getElementById('fichierInput').addEventListener('change', function(e) {
-        var fileName = e.target.files[0] ? e.target.files[0].name : '';
-        var display = document.getElementById('nomFichier');
-        if(fileName) {
-            display.textContent = "Fichier sélectionné : " + fileName;
+    function afficherNomFichier(input) {
+        const display = document.getElementById('nomFichier');
+        if(input.files && input.files[0]) {
+            display.textContent = "Fichier sélectionné : " + input.files[0].name;
             display.style.display = "block";
         } else {
             display.style.display = "none";
         }
-    });
+    }
+    document.getElementById('photoInput').addEventListener('change', function() { afficherNomFichier(this); });
+    document.getElementById('fichierInput').addEventListener('change', function() { afficherNomFichier(this); });
 </script>
 {% endblock %}

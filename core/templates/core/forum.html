@@ -29,8 +29,20 @@
                         </div>
                         <!-- Le champ fichier -->
                         <div class="mb-3">
-                            <label class="form-label text-muted small">Joindre un fichier (optionnel) :</label>
-                            <input type="file" name="fichier" class="form-control form-control-sm">
+                            <label class="form-label text-muted small">Joindre un fichier ou une photo (optionnel) :</label>
+                            <div class="d-flex gap-2">
+                                <!-- Option 1 : Prendre une photo (mobile) -->
+                                <label class="btn btn-outline-secondary btn-sm flex-fill" for="photoInput" style="cursor:pointer;">
+                                   📷 Prendre une photo
+                                </label>
+                                <input type="file" name="fichier" id="photoInput" class="d-none" accept="image/*" capture="environment">
+        
+                                <!-- Option 2 : Choisir un fichier (PDF, image, etc.) -->
+                                <label class="btn btn-outline-secondary btn-sm flex-fill" for="fichierInput" style="cursor:pointer;">
+                                   📎 Choisir un fichier
+                                </label>
+                                <input type="file" name="fichier" id="fichierInput" class="d-none" accept=".pdf,.jpg,.jpeg,.png,.txt">
+                            </div>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">Publier</button>
                     </form>
