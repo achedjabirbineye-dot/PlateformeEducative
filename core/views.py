@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from django.utils.translation import gettext as _
 from django.utils import translation
-from .models import Ressource, Matiere, Favori # <--- On importe le modèle
+from .models import Ressource, Matiere, Favori 
 from django.shortcuts import render, redirect
 from .forms import InscriptionForm
 from django.contrib.auth.decorators import login_required, user_passes_test
@@ -11,7 +11,11 @@ import os
 from google import genai 
 from django.conf import settings
 from .models import Ressource, Matiere, Favori, QuestionForum, ReponseForum
-from .models import Ressource, Matiere, Favori, QuestionForum, ReponseForum, Groupe, MessageGroupe
+from .models import Ressource, Matiere, Favori, QuestionForum, ReponseForum, Groupe, MessageGroupe, ConversationIA
+import tempfile
+from google.genai import types
+
+
 
 
 def accueil(request):
@@ -114,50 +118,83 @@ def mes_favoris(request):
 
 @login_required
 def assistant_ia(request):
-    reponse_ia = None
-    question_eleve = None
-    matiere_choisie = 'maths' # Valeur par défaut
+    # On récupère tout l'historique de l'utilisateur connecté
+    historique = ConversationIA.objects.filter(utilisateur=request.user)
 
     if request.method == 'POST':
-        question_eleve = request.POST.get('question')
-        matiere_choisie = request.POST.get('matiere', 'maths')
-        
-        # On choisit le fichier en fonction de la matière
-        nom_fichier = 'cours_maths.txt' if matiere_choisie == 'maths' else 'cours_physique.txt'
-        chemin_fichier = os.path.join(settings.BASE_DIR, 'data', nom_fichier)
-        
-        # On lit le fichier
-        with open(chemin_fichier, 'r', encoding='utf-8') as f:
-            contexte = f.read()
+        question_eleve = request.POST.get('question', '')
+        action = request.POST.get('action', 'question')
+        matiere = request.POST.get('matiere', 'maths')
+        fichier = request.FILES.get('fichier')
 
         client = genai.Client(api_key=settings.GEMINI_API_KEY)
-        
-        prompt = f"""
-        Tu es un assistant pédagogique pour des élèves de Terminale au Tchad. 
-        Tu dois répondre aux questions des élèves en te basant UNIQUEMENT sur le texte ci-dessous.
-        Si la réponse ne se trouve pas dans le texte, dis poliment que tu ne sais pas.
-        
-        Texte de référence :
-        {contexte}
-        
-        Question de l'élève : {question_eleve}
-        """
-        
+
+        if action == 'question':
+            nom_fichier = 'cours_maths.txt' if matiere == 'maths' else 'cours_physique.txt'
+            chemin_fichier = os.path.join(settings.BASE_DIR, 'data', nom_fichier)
+            with open(chemin_fichier, 'r', encoding='utf-8') as f:
+                contexte = f.read()
+            prompt = f"""
+            Tu es un assistant pédagogique pour des élèves de Terminale au Tchad.
+            Réponds à la question en te basant UNIQUEMENT sur le texte ci-dessous.
+            Si la réponse n'y est pas, dis poliment que tu ne sais pas.
+            Utilise la syntaxe LaTeX pour les mathématiques.
+            
+            Texte de référence :
+            {contexte}
+            
+            Question de l'élève : {question_eleve}
+            """
+            contents = [prompt]
+
+        elif action == 'resume':
+            prompt = "Résume ce document clairement pour un élève de Terminale. Utilise des titres et des listes."
+            contents = [prompt]
+            if fichier: contents.append(fichier)
+
+        elif action == 'qcm':
+            prompt = "Génère un QCM de 5 questions à partir de ce document. Pour chaque question, donne 4 choix (A, B, C, D) et indique la bonne réponse à la fin."
+            contents = [prompt]
+            if fichier: contents.append(fichier)
+
+        elif action == 'expliquer':
+            prompt = f"Explique la notion suivante à partir du document : {question_eleve}. Sois clair et pédagogique."
+            contents = [prompt]
+            if fichier: contents.append(fichier)
+
+        reponse_ia = None
         try:
-            # On utilise le modèle stable
+            if fichier:
+                with tempfile.NamedTemporaryFile(delete=False, suffix=f"_{fichier.name}") as tmp:
+                    for chunk in fichier.chunks():
+                        tmp.write(chunk)
+                    tmp_path = tmp.name
+                uploaded = client.files.upload(file=tmp_path)
+                contents = [prompt, uploaded]
+
             response = client.models.generate_content(
                 model='gemini-3.6-flash',
-                contents=prompt
+                contents=contents
             )
             reponse_ia = response.text
         except Exception as e:
             reponse_ia = f"Erreur de l'IA : {str(e)}"
 
+        # ON SAUVEGARDE LA CONVERSATION DANS LA BASE DE DONNÉES
+        if reponse_ia:
+            ConversationIA.objects.create(
+                utilisateur=request.user,
+                question=question_eleve if question_eleve else f"Action : {action}",
+                reponse=reponse_ia
+            )
+
+        # On redirige vers la page pour éviter que le navigateur ne renvoie la même requête si on actualise
+        return redirect('assistant')
+
     return render(request, 'core/assistant.html', {
-        'question': question_eleve,
-        'reponse': reponse_ia,
-        'matiere': matiere_choisie # On renvoie la matière pour garder le bon choix dans le menu
+        'historique': historique,
     })
+
 
 @login_required
 def forum(request):

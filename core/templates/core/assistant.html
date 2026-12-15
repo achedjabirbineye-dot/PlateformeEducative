@@ -1,34 +1,69 @@
 {% extends "core/base.html" %}
 {% load i18n %}
 
-{% block title %}Assistant IA{% endblock %}
-
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-8">
-        <div class="card shadow-sm mt-5">
+        <div class="card shadow-sm mt-4">
             <div class="card-header bg-primary text-white">
-                <h4 class="mb-0">🤖 {% trans "Assistant Pédagogique" %}</h4>
+                <h4 class="mb-0">🤖 {% trans "Assistant Pédagogique IA" %}</h4>
             </div>
             <div class="card-body">
-                <form method="post">
+                <form method="post" enctype="multipart/form-data">
                     {% csrf_token %}
+                    
+                    <!-- Choix de l'action -->
                     <div class="mb-3">
-                        <label class="form-label">{% trans "Pose ta question sur le cours de Maths :" %}</label>
-                        <textarea name="question" class="form-control" rows="3" required>{% if question %}{{ question }}{% endif %}</textarea>
-                        <select name="matiere" class="form-select">
-                            <option value="maths" {% if matiere == 'maths' %}selected{% endif %}>📐 Mathématiques</option>
-                            <option value="physique" {% if matiere == 'physique' %}selected{% endif %}>🔬 Physique-Chimie</option>
+                        <label class="form-label">{% trans "Que voulez-vous faire ?" %}</label>
+                        <select name="action" class="form-select" required>
+                            <option value="question" {% if action == 'question' %}selected{% endif %}>💬 Répondre à une question</option>
+                            <option value="resume" {% if action == 'resume' %}selected{% endif %}>📝 Résumer un document</option>
+                            <option value="qcm" {% if action == 'qcm' %}selected{% endif %}>🎯 Générer un QCM</option>
+                            <option value="expliquer" {% if action == 'expliquer' %}selected{% endif %}>🧠 Expliquer une notion</option>
                         </select>
                     </div>
+
+                    <!-- Choix de la matière -->
+                    <div class="mb-3">
+                        <label class="form-label">{% trans "Matière (pour les questions)" %}</label>
+                        <select name="matiere" class="form-select">
+                            <option value="maths">📐 Mathématiques</option>
+                            <option value="physique">🔬 Physique-Chimie</option>
+                        </select>
+                    </div>
+
+                    <!-- Question ou texte (VIDE après envoi) -->
+                    <div class="mb-3">
+                        <label class="form-label">{% trans "Votre question ou texte :" %}</label>
+                        <textarea name="question" class="form-control" rows="3" placeholder="Posez votre question ou collez un texte..."></textarea>
+                    </div>
+
+                    <!-- Upload de fichier -->
+                    <div class="mb-3">
+                        <label class="form-label">{% trans "Joindre un document (PDF, image) - optionnel" %}</label>
+                        <input type="file" name="fichier" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.txt">
+                    </div>
+
                     <button type="submit" class="btn btn-primary w-100">{% trans "Demander à l'IA" %}</button>
                 </form>
 
-                {% if reponse %}
                 <hr>
-                <h5>{% trans "Réponse de l'IA :" %}</h5>
-                <div class="alert alert-info" style="white-space: pre-wrap;">{{ reponse|safe }}</div>
-                {% endif %}
+                <h5 class="mt-4">📜 {% trans "Historique de vos échanges" %}</h5>
+                
+                {% for conv in historique %}
+                    <div class="card mb-3 shadow-sm">
+                        <div class="card-header bg-light">
+                            <strong>Vous :</strong> {{ conv.question }}
+                        </div>
+                        <div class="card-body">
+                            <strong>🤖 Assistant :</strong>
+                            <div class="mt-2 alert alert-info" style="white-space: pre-wrap;">{{ conv.reponse|safe }}</div>
+                            <small class="text-muted">{{ conv.date_creation|date:"d/m/Y H:i" }}</small>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="alert alert-info">Aucune conversation pour le moment. Posez votre première question !</div>
+                {% endfor %}
             </div>
         </div>
     </div>

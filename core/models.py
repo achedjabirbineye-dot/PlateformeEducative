@@ -112,4 +112,16 @@ class MessageGroupe(models.Model):
     date_envoi = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.auteur.username} dans {self.groupe.nom}"                
+        return f"{self.auteur.username} dans {self.groupe.nom}"
+        
+class ConversationIA(models.Model):
+    utilisateur = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
+    question = models.TextField()
+    reponse = models.TextField()
+    date_creation = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-date_creation'] # Les plus récentes en premier
+
+    def __str__(self):
+        return f"{self.utilisateur.username} - {self.question[:50]}"                        
